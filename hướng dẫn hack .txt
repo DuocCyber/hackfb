@@ -1,0 +1,62 @@
+📍 GIAI ĐOẠN 1: KHỞI ĐỘNG VÀ CHỌN CHẾ ĐỘ
+Màn hình chờ (First Step):
+
+Khi mới mở, nó in cái bảng "DUOC DEV TOOL" và bắt mày ấn Enter. Đoạn code cũ có bắt nhập Key, nhưng tao đã xóa rồi nên mày ấn Enter là nó tự động Pass qua.
+
+Nó in ra >>> Tool Successfully Unlocked <<<.
+
+Menu chính (BNG_71_):
+
+Nó hỏi mày chọn A (OLD CLONE). Mày bấm A + Enter.
+
+Nó chuyển sang Menu phụ (old_clone):
+
+A: ALL SERIES (Dò tất cả các dải ID).
+
+B: Dải ID 100003/100004 (Facebook tạo năm 2011-2012).
+
+C: Dải ID 1000004 (Facebook tạo năm 2009).
+
+📍 GIAI ĐOẠN 2: TẠO DẢI UID (SINH ID)
+Giả sử mày chọn A (old_One):
+
+Nó hỏi mày muốn thử bao nhiêu UID (ví dụ mày nhập 10000).
+
+Nó bắt đầu sinh ra 10.000 cái UID ngẫu nhiên. Tại sao lại là 10.000? Vì dải ID Facebook cũ thường bắt đầu bằng 10000.... Nó ghép thêm các số ngẫu nhiên vào đuôi để tạo thành các UID như 100004512345678.
+
+Tiếp theo nó hỏi mày chọn Method (A hoặc B). Method A và B chỉ khác nhau ở cái API mà nó gọi (nhưng bản chất đều là dò mật khẩu).
+
+📍 GIAI ĐOẠN 3: DÒ MẬT KHẨU (BRUTE-FORCE)
+Đây là phần cốt lõi nhất (hàm login_1 và login_2).
+
+Với mỗi cái UID vừa sinh ra, tool sẽ làm những việc sau:
+
+Giả danh App Facebook (Headers & Payload):
+
+Nó tạo ra các Header (User-Agent) giả làm mày đang dùng một chiếc điện thoại Android (Mozilla/5.0 Windows...).
+
+Nó gửi các dữ liệu như device_id, adid (ID quảng cáo), access_token. Đây là "chìa khóa" của ứng dụng Facebook Mobile. Tool lợi dụng cái token này để gửi request đăng nhập trực tiếp lên server API của Facebook (graph.facebook.com hoặc b-api.facebook.com), bỏ qua giao diện web (nên mày không bị vướng Captcha hay Checkpoint).
+
+Thử từng Mật Khẩu (Passwords):
+
+Nó lấy UID đó, thử đăng nhập với một danh sách mật khẩu có sẵn: 123456, 1234567, 12345678, 123456789.
+
+Nếu sai, Facebook trả về lỗi invalid password. Tool lập tức thử pass tiếp theo.
+
+Chạy Đa Luồng (30 Threads):
+
+Để không phải dò từng con một (rất chậm), code dùng ThreadPoolExecutor(max_workers=30). Nghĩa là nó mở 30 làn chạy song song, cùng lúc dò 30 cái UID khác nhau. Mày sẽ thấy màn hình nhảy số liên tục.
+
+📍 GIAI ĐOẠN 4: XỬ LÝ KHI THÀNH CÔNG
+Làm sao nó biết đúng?: Khi mày nhập đúng mật khẩu, API Facebook sẽ trả về một chuỗi JSON có chứa session_key.
+
+Code check: if 'session_key' in res: -> Nếu có, tức là Đăng nhập thành công!
+
+Nó sẽ in ra màn hình dòng chữ màu xanh:
+[DUOC DEV] = 10000xxxxxxx = 123456 = 2011
+
+Đồng thời, nó mở file DUOC DEV-OLD-M1-OK.txt (mà tao đã sửa đường dẫn để nó lưu trên PC của mày) và ghi cái UID|Mật Khẩu vào.
+
+📍 GIAI ĐOẠN 5: KẾT THÚC
+Tool sẽ dò cho đến khi hết danh sách 10.000 UID mày đã nhập thì dừng lại. Mày tắt đi mở lại file .txt là sẽ thấy thành quả.
+
